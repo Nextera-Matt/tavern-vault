@@ -45,6 +45,12 @@ export function SiteFooter() {
         Rules from the SRD 5.2.1, used under CC BY 4.0. <a href="/legal/">Credits and licences</a>
       </p>
       <p>
+        <a href="/self-hosting/">Self-hosting guide</a> · <a href="/roll20-import/">Import from Roll20</a> ·{" "}
+        <a href="https://github.com/Nextera-Matt/tavern-vault" rel="noreferrer">
+          Source on GitHub
+        </a>
+      </p>
+      <p>
         Questions: <a href="mailto:innkeeper@tavernvault.co.uk">innkeeper@tavernvault.co.uk</a>. Code and
         contributions: <a href="mailto:forge@tavernvault.co.uk">forge@tavernvault.co.uk</a>
       </p>
