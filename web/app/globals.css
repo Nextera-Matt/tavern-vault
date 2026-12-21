@@ -1,0 +1,33 @@
+@import "tailwindcss";
+@import "./styles/tokens.css";
+@import "./styles/base.css";
+@import "./styles/components.css";
+@import "./styles/creator.css";
+@import "./styles/sheet.css";
+@import "./styles/sign-in.css";
+@import "./styles/site.css";
+@import "./styles/vault.css";
+@import "./styles/table.css";
+@import "./styles/admin.css";
+@import "./styles/themes.css";
+
+/* Everything except tokens sits in Tailwind's base or components layer, so a utility class on an element
+   always wins. Unlayered rules here once beat utilities and caused two bugs: the sheet's numbers stuck at
+   15px, and the phone tab bar showing on laptops. Keep new styles in the matching file and layer. */
+
+/* The type scale: six steps, 12 13 15 18 24 36px. Display sizes (headlines, HP, the d20) are set where
+   they're used. `static` keeps these variables in the output so the CSS files can use them too. */
+@theme static {
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.125rem;
+  --text-2xl: 1.5rem;
+  --text-4xl: 2.25rem;
+}
+
+@theme {
+  --font-display: var(--font-grenze), Georgia, serif;
+  --font-body: var(--font-sans), sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+}

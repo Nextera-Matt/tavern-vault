@@ -1,0 +1,157 @@
+# Live hosts are installed by GitHub deploy from nginx/tavernvault.co.uk.conf.
+# This example stays as the longer static-file version of the same split:
+# tavernvault.co.uk is the public site, dnd.tavernvault.co.uk is the table app.
+#
+# The Next export (web/out) and public/ (JS, SRD JSON, music, and anything
+# the export does not already include) are served here. /api, including the
+# table's SSE stream, is proxied to one or two local Node processes.
+#
+# UDP 3478 and UDP 49160-49200 must be open on the firewall for voice and
+# video. Those ports are NOT proxied by nginx — WebRTC media goes straight
+# to coturn on this host.
+#
+# A second process is optional. Leave the 3001 line commented, and leave
+# REDIS_URL unset, for a single Node process. Uncomment 3001 only after
+# REDIS_URL is set and dnd-app-2.service is running.
+
+upstream dnd_nodes {
+    server 127.0.0.1:3000;
+    # server 127.0.0.1:3001;
+}
+
+# Public marketing site.
+server {
+    server_name tavernvault.co.uk www.tavernvault.co.uk;
+
+    client_max_body_size 160m;
+
+    index index.html;
+
+    location = / {
+        root /opt/dnd-app/web/out;
+        try_files /site/index.html =404;
+    }
+
+    location = /index.html {
+        return 301 /;
+    }
+
+    # App screens belong on the table host.
+    location ~ ^/(vault|sheet|session|table|import|admin|account|compendium|glossary|premades)(/|$) {
+        return 302 https://dnd.tavernvault.co.uk$request_uri;
+    }
+
+    location / {
+        root /opt/dnd-app/web/out;
+        try_files $uri $uri/ @public_files;
+    }
+
+    location @public_files {
+        root /opt/dnd-app/public;
+        try_files $uri $uri/ @node;
+    }
+
+    location @node {
+        proxy_pass http://dnd_nodes;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    listen 443 ssl; # managed by Certbot
+    # ssl_certificate /etc/letsencrypt/live/tavernvault.co.uk/fullchain.pem;
+    # ssl_certificate_key /etc/letsencrypt/live/tavernvault.co.uk/privkey.pem;
+}
+
+# Table app.
+server {
+    server_name dnd.tavernvault.co.uk;
+
+    # Map uploads are capped at 128MB in the app. Stay above that so an
+    # oversized file gets a JSON error from the app, not an nginx HTML page.
+    client_max_body_size 160m;
+    client_body_timeout 300s;
+
+    index index.html;
+
+    # Old *.html bookmarks. The app redirects these before static files.
+    location = /index.html { return 301 /$is_args$args; }
+    location = /vault.html { return 301 /vault/$is_args$args; }
+    location = /characters.html { return 301 /vault/$is_args$args; }
+    location = /session.html { return 301 /session/$is_args$args; }
+    location = /sheet.html { return 301 /sheet/$is_args$args; }
+    location = /import.html { return 301 /import/$is_args$args; }
+    location = /admin.html { return 301 /admin/$is_args$args; }
+    location = /compendium.html { return 301 /compendium/$is_args$args; }
+    location = /glossary.html { return 301 /glossary/$is_args$args; }
+    location = /legal.html { return 301 /legal/$is_args$args; }
+
+    # Not a public URL. GET /api/media sets X-Accel-Redirect here after the
+    # membership check when MEDIA_ACCEL=1. Do not remove `internal`.
+    location /internal-uploads/ {
+        internal;
+        alias /opt/dnd-app/data/uploads/;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "SAMEORIGIN" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        add_header Cache-Control "private, max-age=86400" always;
+    }
+
+    location /api/ {
+        proxy_pass http://dnd_nodes;
+        proxy_http_version 1.1;
+        # The session table holds an SSE stream open. Buffering would hide
+        # rolls and HP changes until the buffer fills, and the default 60s
+        # read timeout would drop the connection between events.
+        # The app also sends X-Accel-Buffering: no on that stream.
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 3600s;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location / {
+        root /opt/dnd-app/web/out;
+        try_files $uri $uri/ @public_files;
+    }
+
+    location @public_files {
+        root /opt/dnd-app/public;
+        try_files $uri $uri/ @node;
+    }
+
+    location @node {
+        proxy_pass http://dnd_nodes;
+        proxy_http_version 1.1;
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 3600s;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    listen 443 ssl; # managed by Certbot
+    # ssl_certificate /etc/letsencrypt/live/dnd.tavernvault.co.uk/fullchain.pem;
+    # ssl_certificate_key /etc/letsencrypt/live/dnd.tavernvault.co.uk/privkey.pem;
+}
+
+server {
+    listen 80;
+    server_name tavernvault.co.uk www.tavernvault.co.uk dnd.tavernvault.co.uk;
+    return 301 https://$host$request_uri;
+}

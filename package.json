@@ -1,0 +1,31 @@
+{
+  "name": "tavern-vault",
+  "version": "1.0.0",
+  "description": "A 5e virtual tabletop in one browser tab: character sheets, a live battle map, initiative, NPCs, dice, and voice and video calls. Free, open source and self-hosted.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev:web": "npm run dev --prefix web",
+    "build:web": "NEXT_EXPORT=1 npm run build --prefix web",
+    "test": "node --experimental-strip-types --test tests/*.test.js tests/*.test.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "AGPL-3.0-only",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^13.0.3",
+    "busboy": "^1.6.0",
+    "cookie-session": "^2.1.1",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.6.2",
+    "redis": "^5.12.5",
+    "sanitize-html": "^2.17.7"
+  },
+  "homepage": "https://tavernvault.co.uk",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Nextera-Matt/tavern-vault.git"
+  }
+}

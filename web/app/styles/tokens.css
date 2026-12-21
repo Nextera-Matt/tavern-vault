@@ -1,0 +1,85 @@
+/* Tavern Vault design tokens. Unlayered: custom properties never compete with utilities.
+   Table (default): the baize of a games table under a lamp. Bone ink, a brass accent for anything you can
+   press or have picked, wax red for damage and anything you cannot undo.
+   Graph paper (data-theme="vellum", id kept so saved choices survive): blue-ruled paper, map-blue accent.
+   Gilded ash, Moonlit lake, Hunter's night, Blood moon: moods taken from Elden Ring and Bloodborne
+   (palette, light and texture only).
+   Every theme sets the same 13 roles. --accent marks actions and selection; --accent-dim is the quieter
+   accent for small labels. */
+:root {
+  /* Two corner radii: controls and surfaces. Pills (999px) and circles (50%) are shapes, not radii. */
+  --radius-control: 4px;
+  --radius-surface: 8px;
+  --bg: #13201a;
+  --bg-raised: #1b2c23;
+  --surface: #172720;
+  --hairline: #2c4035;
+  --veil: #33503f;
+  --ink: #efe8d6;
+  --ink-dim: #a9b4a3;
+  --accent: #d9a74c;
+  --accent-dim: #b09658;
+  --on-accent: #1d1707;
+  --ok: #9ccb84;
+  --danger: #ec7a62;
+  --map-bg: #0f1a14;
+  --map-grid: rgba(217, 167, 76, 0.24);
+  color-scheme: dark;
+}
+
+:root[data-theme="vellum"] {
+  --bg: #f1f4f2;
+  --bg-raised: #ffffff;
+  --surface: #fbfcfb;
+  --hairline: #c9d5de;
+  --veil: #d3e2ef;
+  --ink: #15202b;
+  --ink-dim: #4c5a68;
+  --accent: #255688;
+  --accent-dim: #4a6a8b;
+  --on-accent: #ffffff;
+  --ok: #2b6a39;
+  --danger: #b13626;
+  --map-bg: #0f1a14;
+  --map-grid: rgba(217, 167, 76, 0.24);
+  color-scheme: light;
+}
+
+/* ---------- Soulslike themes ----------
+   Moods taken from Elden Ring and Bloodborne: palette, light and texture only. No names, marks or
+   lettering from either game. Each keeps the same token roles as the Table theme. */
+/* Gilded ash: umber dark under a high golden haze. Pale gold for the things you press. */
+:root[data-theme="ash"] {
+  --bg: #12100c; --bg-raised: #1d1a14; --surface: #17140f; --hairline: #3a3226; --veil: #4b402a;
+  --ink: #e9e1cd; --ink-dim: #aaa18b; --accent: #dcc792; --accent-dim: #ab9a6a; --on-accent: #1a160c;
+  --ok: #aec58c; --danger: #de7a5f;
+  --map-bg: #110f0b; --map-grid: rgba(220, 199, 146, 0.2);
+  color-scheme: dark;
+}
+
+/* Moonlit lake: blue-grey mist rising off water, sorcery blue for actions. */
+:root[data-theme="lake"] {
+  --bg: #0e141b; --bg-raised: #18212b; --surface: #131a22; --hairline: #2a3644; --veil: #2f4a66;
+  --ink: #e2e8ef; --ink-dim: #9eacbb; --accent: #9fcaf2; --accent-dim: #7d9dbd; --on-accent: #0b1826;
+  --ok: #9ccb9a; --danger: #ec8470;
+  --map-bg: #0c1218; --map-grid: rgba(159, 202, 242, 0.18);
+  color-scheme: dark;
+}
+
+/* Hunter's night: cold fog and black stone, silver for actions. Red is kept for blood: damage and danger only. */
+:root[data-theme="hunter"] {
+  --bg: #0d0f12; --bg-raised: #171a1f; --surface: #121519; --hairline: #2a2e35; --veil: #3a3036;
+  --ink: #dfdcd3; --ink-dim: #9c9c99; --accent: #cfd2d4; --accent-dim: #959ca3; --on-accent: #121418;
+  --ok: #a3bf8f; --danger: #e0525c;
+  --map-bg: #0c0e11; --map-grid: rgba(207, 210, 212, 0.14);
+  color-scheme: dark;
+}
+
+/* Blood moon: crimson dark under a pale moon. The accent is the moon's red. */
+:root[data-theme="bloodmoon"] {
+  --bg: #13090d; --bg-raised: #211016; --surface: #1a0c11; --hairline: #3b1d26; --veil: #5a2232;
+  --ink: #f0e3dc; --ink-dim: #b89fa2; --accent: #e5585f; --accent-dim: #c27c82; --on-accent: #1a0508;
+  --ok: #b0cc8e; --danger: #ffa27f;
+  --map-bg: #12080c; --map-grid: rgba(229, 88, 95, 0.18);
+  color-scheme: dark;
+}

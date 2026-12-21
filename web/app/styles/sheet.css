@@ -1,0 +1,829 @@
+/* Character sheet: Chronicle panels, sheet bar, Vitals, spells, journal, and the At the table screen. */
+@layer components {
+  .sheet-prose {
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    font-size: var(--text-base);
+    line-height: 1.5;
+  }
+
+  .sheet-prose .btn,
+  .sheet-prose .theme-switch {
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    font-size: var(--text-sm);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  /* Species, lineage, and invocations stay in the header flow under the subtitle and wrap inside the column. */
+  .sheet-header-summary {
+    position: static;
+    display: block;
+    width: min(40rem, 100%);
+    margin: 0.85rem auto 0;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .book-stage {
+    position: relative;
+  }
+
+  /* Panels mount when chosen. Do not fade them in from opacity 0: that animation
+     and the old transform transition left a newly opened Combat or Spells panel
+     transparent, so the rows looked deleted. */
+  .book-page {
+    opacity: 1;
+    transform: none;
+  }
+
+  .sheet-switches {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  /* Five combat numbers as separate cards across the sheet. */
+  .combat-strip-scroll {
+    width: 100%;
+    max-width: 1120px;
+    margin: 1rem auto 0;
+    overflow-x: auto;
+  }
+
+  .combat-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(6.25rem, 1fr));
+    width: 100%;
+    gap: 0.65rem;
+    border: none;
+    background: transparent;
+  }
+
+  .combat-cell {
+    min-width: 0;
+    padding: 0.85rem 0.75rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-surface);
+  }
+
+  .hp-fill {
+    width: 100%;
+    height: 3px;
+    margin-top: 0.45rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--hairline);
+  }
+
+  .hp-fill > span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+  }
+
+  .auto-toggle {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: var(--text-xs);
+    color: var(--ink-dim);
+    white-space: nowrap;
+  }
+
+  .play-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem 1rem;
+    margin: 0.75rem auto 0;
+    max-width: 1120px;
+    font-size: var(--text-sm);
+    color: var(--ink-dim);
+  }
+
+  .play-row .counter {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--ink-dim);
+  }
+
+  /* Abilities sit above skills on a narrow screen, and as a rail beside two skill columns when there is room. */
+  .vitals-board {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+  .ability-rail {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(6.75rem, 1fr));
+    gap: 0.65rem;
+  }
+
+  .vitals-main {
+    min-width: 0;
+  }
+
+  .skill-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 1.5rem;
+    align-items: start;
+  }
+
+  .skill-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.5rem;
+    min-width: 0;
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .skill-name {
+    flex: 1 1 9rem;
+    min-width: min(100%, 9rem);
+  }
+
+  .skill-name > .relative {
+    width: 100%;
+    min-width: 0;
+    flex: none;
+  }
+
+  @media (min-width: 768px) {
+    .vitals-board {
+      display: grid;
+      grid-template-columns: 9rem minmax(0, 1fr);
+      column-gap: 1.75rem;
+      row-gap: 1.5rem;
+      align-items: start;
+    }
+
+    .ability-rail {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* ---------- Sheet bar ---------- */
+  .sheet-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.6rem 1rem;
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
+    border-bottom: 1px solid var(--hairline);
+    backdrop-filter: blur(10px);
+  }
+
+  .sheet-back {
+    max-width: 45vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--text-sm);
+  }
+
+  .sheet-more {
+    width: 17rem;
+  }
+
+  .sheet-move {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-top: 0.4rem;
+    padding: 0.6rem 0.25rem 0.2rem;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .sheet-move .theme-switch {
+    width: 100%;
+    padding: 0.45rem 0.5rem;
+  }
+
+  .sheet-bar .btn {
+    white-space: nowrap;
+  }
+
+  @media (max-width: 480px) {
+    .sheet-back {
+      max-width: 34vw;
+    }
+  }
+
+  /* ---------- Spell slots: a 24px target holding a diamond. Filled means used. ---------- */
+  .slot-pip {
+    display: inline-grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  .slot-pip::before {
+    content: "";
+    width: 0.75rem;
+    height: 0.75rem;
+    transform: rotate(45deg);
+    border: 2px solid var(--accent);
+    border-radius: var(--radius-control);
+  }
+
+  .slot-pip.is-used::before {
+    background: var(--accent);
+  }
+
+  .slot-pip:disabled {
+    cursor: default;
+  }
+
+  /* Spell cards: level, to-hit and damage each carry a visible label. */
+  .spell-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.5rem 0.9rem;
+    margin-top: 0.6rem;
+  }
+
+  .spell-stat {
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .spell-stat > span {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--ink-dim);
+  }
+
+  .spell-stat input {
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  /* Backstory: a readable measure, with space between paragraphs however the HTML arrived. */
+  .journal-prose {
+    max-width: 68ch;
+    font-size: var(--text-lg);
+    line-height: 1.6;
+  }
+
+  .journal-prose p,
+  .journal-prose div {
+    margin: 0;
+  }
+
+  .journal-prose > p + p,
+  .journal-prose > div + div {
+    margin-top: 0.9em;
+  }
+
+  /* ---------- Sheet bar: compact stats once the header scrolls away ---------- */
+  .sheet-mini {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    align-items: baseline;
+    justify-content: center;
+    gap: 1rem;
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--ink-dim);
+    white-space: nowrap;
+  }
+
+  .sheet-mini b {
+    font-family: var(--font-mono), monospace;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .sheet-mini-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: var(--text-lg);
+  }
+
+  @media (max-width: 640px) {
+    .sheet-mini-name {
+      display: none;
+    }
+
+    .sheet-mini {
+      gap: 0.6rem;
+    }
+  }
+
+  /* ---------- Damage and heal ---------- */
+  .hp-change {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .hp-change-label {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--ink-dim);
+  }
+
+  .hp-change-amount {
+    width: 4rem;
+    padding: 0.35rem 0.5rem;
+    text-align: center;
+    font-family: var(--font-mono), monospace;
+  }
+
+  .hp-change .hp-damage:hover {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  .hp-change .hp-heal:hover {
+    border-color: var(--ok);
+    color: var(--ok);
+  }
+
+  .hp-change.is-large {
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .hp-change.is-large .hp-change-amount {
+    width: 5rem;
+    font-size: var(--text-lg);
+  }
+
+  .hp-change.is-large .btn {
+    min-height: 2.75rem;
+    padding: 0.5rem 1.1rem;
+    font-size: var(--text-base);
+  }
+
+  .hp-quick {
+    display: inline-flex;
+    gap: 0.15rem;
+  }
+
+  .hp-change.is-large .hp-quick .btn {
+    min-width: 2.75rem;
+    padding: 0.5rem;
+    font-family: var(--font-mono), monospace;
+  }
+
+  /* Resource counters (Rage, Focus): 24px targets, filled while available. */
+  .resource-pip {
+    display: inline-grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  .resource-pip::before {
+    content: "";
+    width: 0.8rem;
+    height: 0.8rem;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+  }
+
+  .resource-pip.is-full::before {
+    background: var(--accent);
+  }
+
+  /* ---------- At the table ---------- */
+  .combat-screen {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 7rem;
+  }
+
+  .combat-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .combat-name {
+    font-size: clamp(1.75rem, 4vw, 2.4rem);
+  }
+
+  .combat-top {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .combat-hp {
+    padding: 1.25rem;
+  }
+
+  .combat-hp-numbers {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    margin: 0;
+    font-family: var(--font-mono), monospace;
+  }
+
+  .combat-hp-cur {
+    font-size: clamp(3.25rem, 9vw, 4.5rem);
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .combat-hp-max {
+    font-size: var(--text-lg);
+    color: var(--ink-dim);
+  }
+
+  .combat-hp-temp {
+    font-size: var(--text-lg);
+    color: var(--accent);
+  }
+
+  .hp-fill.is-large {
+    height: 8px;
+    margin-top: 0.75rem;
+  }
+
+  .hp-fill > span {
+    background: var(--ok);
+  }
+
+  .hp-fill > span.is-low {
+    background: var(--danger);
+  }
+
+  .combat-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin: 0;
+  }
+
+  .combat-stats > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0.85rem 0.5rem;
+    text-align: center;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-surface);
+  }
+
+  .combat-stats dt {
+    order: 2;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--ink-dim);
+  }
+
+  .combat-stats dd {
+    order: 1;
+    margin: 0;
+    font-family: var(--font-mono), monospace;
+    font-size: clamp(1.6rem, 5vw, 2.25rem);
+    font-weight: 600;
+    line-height: 1.1;
+  }
+
+  .combat-screen .play-row {
+    justify-content: flex-start;
+    margin: 1rem 0 0;
+    max-width: none;
+  }
+
+  .combat-block {
+    margin-top: 2rem;
+  }
+
+  .combat-block > h2 {
+    margin: 0 0 0.75rem;
+    font-size: var(--text-lg);
+    font-weight: 700;
+  }
+
+  .combat-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .combat-list > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem 1rem;
+    align-items: center;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .combat-list-name {
+    font-size: var(--text-lg);
+    font-weight: 600;
+  }
+
+  .combat-list-meta {
+    font-size: var(--text-sm);
+    color: var(--ink-dim);
+  }
+
+  .combat-list-meta b {
+    font-family: var(--font-mono), monospace;
+    color: var(--ink);
+  }
+
+  .combat-list-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .combat-list-actions .btn {
+    min-height: 2.5rem;
+  }
+
+  .roll-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .roll-chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    min-height: 2.5rem;
+    padding: 0.45rem 0.75rem;
+    font-size: var(--text-sm);
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .roll-chip b {
+    font-family: var(--font-mono), monospace;
+    color: var(--accent);
+  }
+
+  .roll-chip:hover {
+    border-color: var(--accent-dim);
+  }
+
+  @media (min-width: 720px) {
+    .combat-list > li {
+      grid-template-columns: minmax(10rem, 1fr) minmax(0, 1.4fr) auto;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .combat-top {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      align-items: stretch;
+    }
+
+    .combat-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* Combat screen: label, then amount with Damage and Heal side by side, then quick amounts. */
+  .hp-change.is-large {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr) minmax(0, 1fr);
+    max-width: 26rem;
+  }
+
+  .hp-change.is-large .hp-change-label,
+  .hp-change.is-large .hp-quick {
+    grid-column: 1 / -1;
+  }
+
+  .hp-change.is-large .hp-change-amount {
+    width: 100%;
+  }
+
+  .hp-quick .btn.btn-quiet {
+    border-color: var(--hairline);
+  }
+
+  /* ---------- Vitals: rolling mode ---------- */
+  .stat-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.75rem 0.5rem;
+    text-align: center;
+  }
+
+  .stat-tile-key {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--accent-dim);
+  }
+
+  .stat-tile-mod {
+    font-family: var(--font-mono), monospace;
+    font-size: var(--text-2xl);
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .stat-tile-score {
+    font-family: var(--font-mono), monospace;
+    font-size: var(--text-sm);
+    color: var(--ink-dim);
+  }
+
+  .stat-tile-score-input {
+    width: 4rem;
+    padding: 0.2rem 0.4rem;
+    text-align: center;
+    font-family: var(--font-mono), monospace;
+  }
+
+  .stat-tile-actions {
+    display: grid;
+    gap: 0.3rem;
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+
+  .stat-tile-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 2rem;
+  }
+
+  /* Proficiency: a filled dot. Hollow when not proficient. */
+  .prof-dot {
+    display: inline-block;
+    flex: none;
+    width: 0.55rem;
+    height: 0.55rem;
+    border: 1.5px solid var(--accent-dim);
+    border-radius: 50%;
+  }
+
+  .prof-dot.is-on {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* A whole skill row is the roll button. */
+  .skill-roll {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    min-height: 2.5rem;
+    padding: 0.35rem 0.5rem;
+    font-size: var(--text-base);
+    text-align: left;
+    color: var(--ink);
+    background: none;
+    border: none;
+    border-bottom: 1px solid var(--hairline);
+    cursor: pointer;
+  }
+
+  .skill-roll:hover {
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+  }
+
+  .skill-roll-name {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .skill-roll-mod {
+    font-family: var(--font-mono), monospace;
+    font-weight: 600;
+  }
+
+  /* Phones: once the header has scrolled away, the bar trades the back link and "saved" for HP and AC.
+     Save errors still show; only the routine status hides. */
+  @media (max-width: 640px) {
+    .sheet-bar.is-compact .sheet-back,
+    .sheet-bar.is-compact .sheet-save {
+      display: none;
+    }
+
+    .sheet-bar.is-compact .sheet-mini {
+      justify-content: flex-start;
+    }
+  }
+
+  /* Phones: one skill column, so names like Animal Handling fit on one line. */
+  @media (max-width: 560px) {
+    .skill-columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Combat screen: a name with details is the button that opens them, under its row. */
+  .combat-name-toggle {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.15rem 0.6rem;
+    padding: 0.25rem 0;
+    text-align: left;
+    color: var(--ink);
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+
+  .combat-name-hint {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .combat-name-toggle:hover .combat-name-hint {
+    color: var(--ink);
+  }
+
+  .combat-details {
+    grid-column: 1 / -1;
+    max-width: 68ch;
+    margin-top: 0.25rem;
+    padding: 0.85rem 1rem;
+    font-size: var(--text-base);
+    line-height: 1.55;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-left: 3px solid var(--accent-dim);
+    border-radius: var(--radius-control);
+  }
+
+  .combat-details p {
+    margin: 0;
+  }
+
+  .combat-details p + p {
+    margin-top: 0.6em;
+  }
+
+  .combat-details-kind {
+    font-style: italic;
+    color: var(--ink-dim);
+  }
+
+  .combat-details-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 0.5rem 1rem;
+    margin: 0.6rem 0 0.75rem;
+  }
+
+  .combat-details-facts dt {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--ink-dim);
+  }
+
+  .combat-details-facts dd {
+    margin: 0;
+  }
+}

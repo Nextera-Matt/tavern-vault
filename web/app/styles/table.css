@@ -1,0 +1,61 @@
+/* Battle map page. */
+@layer components {
+  .map-pad {
+    display: grid;
+    width: 2.4rem;
+    height: 2.4rem;
+    place-items: center;
+    padding: 0;
+  }
+
+  /* ---------- Battle map ---------- */
+  .map-tools {
+    flex-wrap: wrap;
+  }
+
+  /* Shown on phones only (see the media query below). Plain CSS here would beat a Tailwind md:hidden. */
+  .map-tabs {
+    display: none;
+    border-top: 1px solid var(--hairline);
+    background: var(--bg-raised);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .map-tabs > button {
+    flex: 1 1 0;
+    min-height: 3rem;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--ink-dim);
+    background: none;
+    border: none;
+    border-top: 2px solid transparent;
+    cursor: pointer;
+  }
+
+  .map-tabs > button[aria-pressed="true"] {
+    color: var(--ink);
+    border-top-color: var(--accent);
+  }
+
+  /* Phones: tools in one row that scrolls sideways, rather than two rows eating the map. */
+  @media (max-width: 767px) {
+    .map-tabs {
+      display: flex;
+    }
+
+    .map-tools {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .map-tools::-webkit-scrollbar {
+      display: none;
+    }
+
+    .map-tools > .btn {
+      flex: none;
+    }
+  }
+}

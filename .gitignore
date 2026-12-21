@@ -1,0 +1,11 @@
+node_modules/
+data.sqlite
+data.sqlite-*
+data/uploads/
+data/music/
+.env
+*.log
+.DS_Store
+web/node_modules/
+web/.next/
+web/out/

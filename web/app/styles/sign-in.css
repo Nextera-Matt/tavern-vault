@@ -1,0 +1,87 @@
+/* Sign-in page. */
+@layer components {
+  /* ---------- Sign-in ---------- */
+  .sign-in {
+    display: grid;
+    min-height: 100vh;
+  }
+
+  .sign-in-hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2.5rem;
+    padding: 2rem 1.5rem 2.5rem;
+  }
+
+  .sign-in-pitch {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .sign-in-headline {
+    max-width: 13ch;
+    font-size: clamp(2.1rem, 4.6vw, 4.4rem);
+    line-height: 0.98;
+  }
+
+  .sign-in-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 1.5rem 3rem;
+    background: var(--bg-raised);
+    border-top: 1px solid var(--hairline);
+  }
+
+  .sign-in-tabs {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .sign-in-tab {
+    margin-bottom: -1px;
+    padding: 0.6rem 0;
+    font-size: var(--text-base);
+    font-weight: 600;
+    color: var(--ink-dim);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+  }
+
+  .sign-in-tab:hover {
+    color: var(--ink);
+  }
+
+  .sign-in-tab[aria-selected="true"] {
+    color: var(--ink);
+    border-bottom-color: var(--accent);
+  }
+
+  @media (min-width: 1024px) {
+    .sign-in {
+      grid-template-columns: minmax(0, 1fr) 30rem;
+    }
+
+    .sign-in-hero {
+      padding: 2.5rem 4rem 3rem;
+    }
+
+    .sign-in-pitch {
+      grid-template-columns: clamp(11rem, 17vw, 16rem) minmax(0, 1fr);
+      gap: 3rem;
+    }
+
+    .sign-in-panel {
+      padding: 3rem;
+      border-top: none;
+      border-left: 1px solid var(--hairline);
+    }
+  }
+}

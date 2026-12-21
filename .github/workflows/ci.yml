@@ -1,0 +1,175 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: Tests ${{ matrix.shard }}/4
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Install test dependencies
+        working-directory: tests/node_modules_cache
+        run: npm install
+
+      # Discover suites by filename so a new tests/*.test.js file is picked up
+      # without growing the matrix. Node shards by file, so each server suite
+      # still keeps its own port.
+      - name: Run shard ${{ matrix.shard }}/4
+        env:
+          NODE_PATH: tests/node_modules_cache/node_modules
+        run: node --experimental-strip-types --test --test-shard=${{ matrix.shard }}/4 tests/*.test.js tests/*.test.mjs
+
+  syntax:
+    name: Syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: server.js
+        run: node -c server.js
+
+      - name: default-template.js
+        run: node -c default-template.js
+
+      - name: character-data.js
+        run: node -c character-data.js
+
+      - name: session-live.js
+        run: node -c session-live.js
+
+      - name: live-bus.js and call-rooms.js
+        run: node -c live-bus.js && node -c call-rooms.js
+
+      - name: table-routes.js
+        run: node -c table-routes.js
+
+      - name: library routes
+        run: node -c library-routes.js && node -c library-data.js
+
+      - name: open5e import
+        run: node -c scripts/import-open5e.js && node -c scripts/fetch-music.js
+
+      - name: db.js and migrations.js
+        run: node -c db.js && node -c migrations.js
+
+      - name: deploy-server.sh
+        run: bash -n scripts/deploy-server.sh
+
+      - name: deploy-nginx.sh
+        run: bash -n scripts/deploy-nginx.sh
+
+  # Deploys stay off until the deploy secrets are set, so forks just run the tests.
+  deploy-settings:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          SSH_DEPLOY_KEY: ${{ secrets.SSH_DEPLOY_KEY }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          if [ -n "$SSH_DEPLOY_KEY" ] && [ -n "$VPS_HOST" ] && [ -n "$VPS_PORT" ] && [ -n "$VPS_KNOWN_HOSTS" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Not deploying: add the SSH_DEPLOY_KEY, VPS_HOST, VPS_PORT and VPS_KNOWN_HOSTS secrets to turn deploys on."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    needs: [test, syntax, deploy-settings]
+    if: needs.deploy-settings.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    env:
+      VPS: root@${{ secrets.VPS_HOST }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Install web dependencies
+        run: npm install --prefix web
+
+      - name: Build the static export
+        run: npm run build:web
+
+      # The server's address, port and host key live in secrets, so they stay out of the repo and the logs.
+      - name: Trust the VPS host key
+        env:
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VPS_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+
+      # Key-only SSH: the private key lives in the SSH_DEPLOY_KEY secret, and its
+      # public half is in root's authorized_keys on the VPS.
+      - name: Load the deploy key
+        env:
+          SSH_DEPLOY_KEY: ${{ secrets.SSH_DEPLOY_KEY }}
+          # Only needed if the key was exported with a passphrase. The deploy can't type one in.
+          SSH_DEPLOY_KEY_PASSPHRASE: ${{ secrets.SSH_DEPLOY_KEY_PASSPHRASE }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          set -euo pipefail
+          printf '%s\n' "$SSH_DEPLOY_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          if ! ssh-keygen -lf ~/.ssh/deploy_key >/dev/null; then
+            echo "::error::SSH_DEPLOY_KEY isn't a private key ssh can read. Paste the whole key, including the BEGIN and END lines."
+            exit 1
+          fi
+          if [ -n "$SSH_DEPLOY_KEY_PASSPHRASE" ]; then
+            ssh-keygen -p -q -P "$SSH_DEPLOY_KEY_PASSPHRASE" -N '' -f ~/.ssh/deploy_key >/dev/null \
+              || { echo "::error::SSH_DEPLOY_KEY_PASSPHRASE doesn't unlock SSH_DEPLOY_KEY."; exit 1; }
+          fi
+          if ! ssh-keygen -y -P '' -f ~/.ssh/deploy_key >/dev/null 2>&1; then
+            echo "::error::SSH_DEPLOY_KEY is locked with a passphrase. Add it as the SSH_DEPLOY_KEY_PASSPHRASE secret."
+            exit 1
+          fi
+          echo "RSYNC_RSH=ssh -p $VPS_PORT -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes" >> "$GITHUB_ENV"
+
+      # Server first: if it fails and rolls back, the new web build never ships.
+      - name: Deploy the server files
+        run: |
+          set -euo pipefail
+          $RSYNC_RSH "$VPS" "rm -rf /opt/dnd-app/.release && mkdir -p /opt/dnd-app/.release/scripts"
+          rsync -avz server.js db.js migrations.js table-routes.js npc-routes.js encounter-routes.js library-routes.js library-data.js npc-data.js session-live.js live-bus.js call-rooms.js character-data.js default-template.js "$VPS":/opt/dnd-app/.release/
+          rsync -avz scripts/backup.js scripts/fetch-music.js scripts/deploy-nginx.sh "$VPS":/opt/dnd-app/.release/scripts/
+          $RSYNC_RSH "$VPS" "bash -s" < scripts/deploy-server.sh
+
+      - name: Copy the static export and sheet page
+        run: |
+          set -euo pipefail
+          $RSYNC_RSH "$VPS" "mkdir -p /opt/dnd-app/web/out /opt/dnd-app/public"
+          rsync -avz --delete web/out/ "$VPS":/opt/dnd-app/web/out/
+          rsync -avz public/sheet.html "$VPS":/opt/dnd-app/public/sheet.html
+          $RSYNC_RSH "$VPS" "mkdir -p /opt/dnd-app/data/music/tabletop && node /opt/dnd-app/scripts/fetch-music.js && chown -R rocky:rocky /opt/dnd-app/web/out /opt/dnd-app/public/sheet.html /opt/dnd-app/data/music && systemctl is-active dnd-app"
+          test -f web/out/site/index.html
+
+      - name: Install the Tavern Vault nginx hosts
+        run: |
+          set -euo pipefail
+          $RSYNC_RSH "$VPS" "mkdir -p /opt/dnd-app/nginx /opt/dnd-app/scripts"
+          rsync -avz nginx/tavernvault.http.conf nginx/tavernvault.co.uk.conf nginx/dnd.matthodges.uk.redirect.conf "$VPS":/opt/dnd-app/nginx/
+          rsync -avz scripts/deploy-nginx.sh "$VPS":/opt/dnd-app/scripts/deploy-nginx.sh
+          $RSYNC_RSH "$VPS" "bash /opt/dnd-app/scripts/deploy-nginx.sh"
