@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { ThemeMenu } from "@/components/ThemeProvider";
 import { APP_URL, isMarketingHost, playHref } from "@/lib/site";
 
@@ -22,13 +23,31 @@ export function useMarketingHost(): boolean | null {
   return marketing;
 }
 
+const SITE_NAV = [
+  { href: "/self-hosting/", label: "Self-host" },
+  { href: "/roll20-import/", label: "From Roll20" },
+] as const;
+
 export function SiteHeader({ play }: { play: string }) {
+  const pathname = usePathname();
   return (
     <header className="site-header">
       <a href="/" className="display-name site-brand">
         Tavern Vault
       </a>
       <div className="site-header-actions">
+        <nav className="site-nav" aria-label="Guides">
+          {SITE_NAV.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              className="site-nav-link"
+              aria-current={pathname === item.href || pathname === item.href.slice(0, -1) ? "page" : undefined}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
         <ThemeMenu />
         <a className="btn btn-primary" href={play}>
           Open the table

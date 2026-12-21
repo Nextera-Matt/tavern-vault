@@ -37,14 +37,45 @@
     gap: 0.75rem;
   }
 
-  :is(.site, .site-footer) a:not(.btn):not(.site-brand) {
+  /* Guide links in the header. On phones they'd crowd the button, so they wait for wider screens;
+     the hero, the home page sections and the footer link the same pages there. */
+  .site-nav {
+    display: none;
+  }
+
+  .site-nav-link {
+    padding: 0.35rem 0.15rem;
+    font-size: var(--text-base);
+    color: var(--ink-dim);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+  }
+
+  .site-nav-link:hover {
+    color: var(--ink);
+  }
+
+  .site-nav-link[aria-current="page"] {
+    color: var(--ink);
+    border-bottom-color: var(--accent);
+  }
+
+  @media (min-width: 720px) {
+    .site-nav {
+      display: flex;
+      gap: 1.25rem;
+      margin-right: 0.5rem;
+    }
+  }
+
+  :is(.site, .site-footer) a:not(.btn):not(.site-brand):not(.site-nav-link) {
     color: var(--ink);
     text-decoration: underline;
     text-decoration-color: var(--accent-dim);
     text-underline-offset: 0.18em;
   }
 
-  :is(.site, .site-footer) a:not(.btn):not(.site-brand):hover {
+  :is(.site, .site-footer) a:not(.btn):not(.site-brand):not(.site-nav-link):hover {
     text-decoration-color: var(--accent);
   }
 

@@ -65,7 +65,7 @@ export function MarketingPage() {
               <a className="btn btn-primary site-cta" href={play}>
                 Open the table
               </a>
-              <a className="btn site-cta" href="#host">
+              <a className="btn site-cta" href="/self-hosting/">
                 Host your own
               </a>
             </div>
@@ -115,6 +115,19 @@ export function MarketingPage() {
               </li>
             ))}
           </ol>
+        </section>
+
+        <section className="site-section site-split" id="roll20" aria-labelledby="roll20-title">
+          <h2 id="roll20-title" className="display-name site-section-title">
+            Coming from Roll20?
+          </h2>
+          <p className="site-lead">
+            Bring your character with you. Print your Roll20 D&amp;D 2024 sheet to PDF, import it at your new table, and
+            it arrives with its abilities, skills, features, gear and backstory. The file is read in your browser.
+          </p>
+          <a className="btn btn-primary site-cta" href="/roll20-import/">
+            How to bring your Roll20 character
+          </a>
         </section>
 
         <section className="site-section site-split" id="host" aria-labelledby="host-title">
