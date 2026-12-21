@@ -1212,9 +1212,12 @@ const APP_PATH = /^\/(vault|sheet|session|table|import|admin|account|compendium|
 // those hosts to this process, so the Host header decides which page `/` is.
 app.use((req, res, next) => {
   const host = req.hostname;
-  // The site's own page belongs on the apex; on the app host it would be the same page at a second address.
+  // The site's own pages belong on the apex; on the app host they would be the same pages at a second address.
   if (host === APP_HOST && /^\/site(\/|$)/.test(req.path)) {
     return res.redirect(301, 'https://tavernvault.co.uk/');
+  }
+  if (host === APP_HOST && /^\/(self-hosting|roll20-import)(\/|$)/.test(req.path)) {
+    return res.redirect(301, `https://tavernvault.co.uk${req.originalUrl}`);
   }
   // Search engines should send people to the public site, not to sign-in screens and sheets.
   // A header rather than robots.txt, so crawlers can still fetch the page and see the instruction.

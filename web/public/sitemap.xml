@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://tavernvault.co.uk/</loc></url>
+  <url><loc>https://tavernvault.co.uk/self-hosting/</loc></url>
+  <url><loc>https://tavernvault.co.uk/roll20-import/</loc></url>
   <url><loc>https://tavernvault.co.uk/legal/</loc></url>
 </urlset>

@@ -41,6 +41,22 @@ test('the public site can be indexed', async () => {
   assert.equal(res.headers['x-robots-tag'], undefined);
 });
 
+test('the app host sends the guide pages to the public site', async () => {
+  for (const page of ['/self-hosting/', '/roll20-import/']) {
+    const res = await get(page, 'dnd.tavernvault.co.uk');
+    assert.equal(res.statusCode, 301, page);
+    assert.equal(res.headers.location, `https://tavernvault.co.uk${page}`, page);
+  }
+});
+
+test('the public site does not send the guide pages to the app', async () => {
+  for (const page of ['/self-hosting/', '/roll20-import/']) {
+    const res = await get(page, 'tavernvault.co.uk');
+    assert.notEqual(res.statusCode, 302, page);
+    assert.notEqual(res.statusCode, 301, page);
+  }
+});
+
 test('the app host still sends /site to the public site', async () => {
   const res = await get('/site/', 'dnd.tavernvault.co.uk');
   assert.equal(res.statusCode, 301);

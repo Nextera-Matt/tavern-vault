@@ -42,6 +42,7 @@ const STEPS = [
     title: "Bring a character",
     body: "Build one, start from a premade, or import a Roll20 2024 sheet. The party can read it. Only you can change it.",
     hosted: false,
+    link: { href: "/roll20-import/", label: "How Roll20 import works" },
   },
 ] as const;
 
@@ -105,6 +106,11 @@ export function MarketingPage() {
                       <a href="mailto:innkeeper@tavernvault.co.uk">innkeeper@tavernvault.co.uk</a> for the code.
                     </p>
                   ) : null}
+                  {"link" in step ? (
+                    <p className="site-step-note">
+                      <a href={step.link.href}>{step.link.label}</a>
+                    </p>
+                  ) : null}
                 </div>
               </li>
             ))}
@@ -121,8 +127,11 @@ export function MarketingPage() {
             Node, a signup code of your own and a session secret. The database is one SQLite file, and voice relay is
             optional.
           </p>
-          <a className="btn site-cta" href="https://github.com/Nextera-Matt/tavern-vault#readme" rel="noreferrer">
-            Read the setup notes on GitHub
+          <a className="btn btn-primary site-cta" href="/self-hosting/">
+            Read the self-hosting guide
+          </a>{" "}
+          <a className="btn site-cta" href="https://github.com/Nextera-Matt/tavern-vault" rel="noreferrer">
+            Get the code on GitHub
           </a>
           <p className="site-host-note">
             Bugs go to <a href="mailto:questboard@tavernvault.co.uk">questboard@tavernvault.co.uk</a>, and security
